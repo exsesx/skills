@@ -1,9 +1,13 @@
-# Complex Git Flows
+# Complex Flows
 
 With a detached `HEAD` or an in-progress merge, rebase, am, cherry-pick,
 revert, or bisect, do not treat the work as routine or create an unrelated
 commit inside it. Continue or conclude the operation only when the user
 requested that exact operation and the state is appropriate.
+
+In a jj workspace, `jj.md` supplies the non-routine states, the IDs a paused
+proposal binds to, and the commands (`jj bookmark create` for branch
+creation); the decisions in this file still apply.
 
 ## Preview, ambiguity, and state drift
 
@@ -51,7 +55,7 @@ commit, not an unrelated later commit, push, or PR.
 - When staged and unstaged changes coexist, use the request and current task
   context. Pause only when the boundary cannot be resolved safely.
 - Split independent changes when requested or when one commit would conceal
-  meaningful scope boundaries. Re-inspect the index before each commit.
+  meaningful scope boundaries. Re-inspect the commit scope before each commit.
 - Push-only work never stages, unstages, commits, or discards dirty files.
 
 ## Failure and recovery

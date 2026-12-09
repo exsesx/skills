@@ -32,7 +32,7 @@ def frontmatter(path):
 
 class SkillPackageTests(unittest.TestCase):
     def test_skills_found(self):
-        self.assertEqual([p.name for p in SKILLS], ["git-fatality", "my-voice"])
+        self.assertEqual([p.name for p in SKILLS], ["my-voice", "vcs-fatality"])
 
     def test_frontmatter_follows_spec(self):
         for skill in SKILLS:

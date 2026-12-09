@@ -1,19 +1,28 @@
 ---
-name: git-fatality
+name: vcs-fatality
 description: >-
-  Finalizes Git work by committing, pushing, creating branches, and opening or
-  updating pull requests. Use when the user explicitly invokes git-fatality or
-  asks to draft commit or PR text, commit an agreed scope, push or publish a
-  branch, create or update a pull request, or otherwise ship work through one
-  of those actions. Do not invoke it implicitly for status or diff review,
-  fetch, pull, merge, rebase, cherry-pick, conflict resolution, stash, or
-  branch management unless the same request includes a covered finalization
-  action.
+  Finalizes Git or Jujutsu (jj) work by committing, pushing, creating branches
+  or bookmarks, and opening or updating pull requests. Use when the user
+  explicitly invokes vcs-fatality or asks to draft commit or PR text, commit
+  an agreed scope, push or publish a branch or bookmark, create or update a
+  pull request, or otherwise ship work through one of those actions. Do not
+  invoke it implicitly for status or diff review, fetch, pull, merge, rebase,
+  cherry-pick, conflict resolution, stash, or branch or bookmark management
+  unless the same request includes a covered finalization action.
 ---
 
-# Git Fatality
+# VCS Fatality
 
-Execute exactly the Git finalization the user requests.
+Execute exactly the finalization the user requests.
+
+## Jujutsu repositories
+
+When the workspace root contains `.jj/`, read
+[references/jj.md](references/jj.md) before inspecting and make every mutation
+with `jj`. That file replaces the Git mechanics below: branch, `HEAD`, index,
+hooks, push checks, and which states leave the routine path. Authorization,
+convention mode, pull request rules, and the safety rules apply unchanged,
+with a bookmark standing in for a branch.
 
 ## Authorization
 

@@ -6,18 +6,29 @@ Skills format and are designed for both Codex and Claude Code.
 
 ## Skills
 
-- **git-fatality** — Finalize Git work through an exact combination of branch
-  creation, scoped commits, pushes, and pull requests. Routine commit and push
-  commands execute after inspection without a redundant approval round or
-  formal task list; preview-first requests still pause before mutation.
+- **vcs-fatality** — Finalize Git or Jujutsu (jj) work through an exact
+  combination of branch or bookmark creation, scoped commits, pushes, and
+  pull requests. Routine commit and push commands execute after inspection
+  without a redundant approval round or formal task list; preview-first
+  requests still pause before mutation.
   Creating a PR includes pushing its inspected, already committed scope when
   needed. It never implies committing uncommitted changes, and an explicit
   "do not push" restriction takes precedence.
   Scoped authorization carries across turns while the action, scope, and
   destination still match. Local commits do not require remote lookups.
+  In a workspace with `.jj/`, it loads jj-specific guidance and mutates only
+  through `jj`, in colocated and non-colocated workspaces.
 
   ```bash
-  npx skills@latest add exsesx/skills --skill git-fatality
+  npx skills@latest add exsesx/skills --skill vcs-fatality
+  ```
+
+  Formerly `git-fatality`, renamed when jj support was added. If you
+  installed the old name, remove it and add this one:
+
+  ```bash
+  npx skills@latest remove git-fatality
+  npx skills@latest add exsesx/skills --skill vcs-fatality
   ```
 
 - **my-voice** — Draft or rewrite text in a natural personal voice using
@@ -38,10 +49,10 @@ Skills format and are designed for both Codex and Claude Code.
   npx skills@latest add exsesx/skills --skill my-voice
   ```
 
-`git-fatality` can activate implicitly for commit, push, PR, and explicit Git
-finalization requests. Pull, merge, rebase, conflict-resolution, and branch
-management tasks do not activate it implicitly unless the same request also
-contains a covered finalization action.
+`vcs-fatality` can activate implicitly for commit, push, PR, and explicit Git
+or jj finalization requests. Pull, merge, rebase, conflict-resolution, and
+branch or bookmark management tasks do not activate it implicitly unless the
+same request also contains a covered finalization action.
 
 Personal commit, pull request, and branch conventions are the default and do
 not require a history scan. Add `conventions: repo` or say `match repo style`
@@ -59,13 +70,13 @@ Explicit invocation is always supported:
 
 ```text
 # Codex
-$git-fatality commit and push to this branch
+$vcs-fatality commit and push to this branch
 
 # Claude Code
-/git-fatality create a new branch, commit and push, then create a PR
+/vcs-fatality create a new branch, commit and push, then create a PR
 
 # Either client, using repository conventions for this task
-$git-fatality conventions: repo; commit and push
+$vcs-fatality conventions: repo; commit and push
 ```
 
 ## Install
@@ -80,13 +91,13 @@ installation and target clients.
 Install one skill non-interactively:
 
 ```bash
-npx skills@latest add exsesx/skills --skill git-fatality
+npx skills@latest add exsesx/skills --skill vcs-fatality
 ```
 
 Install from a local path:
 
 ```bash
-npx skills@latest add /path/to/skills --skill git-fatality
+npx skills@latest add /path/to/skills --skill vcs-fatality
 ```
 
 Manage installed skills:
@@ -108,12 +119,12 @@ npx skills remove <skill-name>
 │   ├── hosting.py
 │   ├── test_run.py
 │   └── test_skills.py
-├── git-fatality/
+├── my-voice/
 │   ├── SKILL.md
 │   ├── agents/
 │   ├── evals/
 │   └── references/
-├── my-voice/
+├── vcs-fatality/
 │   ├── SKILL.md
 │   ├── agents/
 │   ├── evals/

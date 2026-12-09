@@ -1,0 +1,7 @@
+interface:
+  display_name: "VCS Fatality"
+  short_description: "Finalize Git or jj work quickly and safely"
+  brand_color: "#E11D48"
+  default_prompt: "Use $vcs-fatality to run only the Git or jj finalization I request and verify the result."
+policy:
+  allow_implicit_invocation: true

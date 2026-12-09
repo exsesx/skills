@@ -18,7 +18,7 @@ import tomllib
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = ("git-fatality", "my-voice")
+SKILLS = ("vcs-fatality", "my-voice")
 GIT_CASES = {
     "publish": "Publish this branch to origin under its current name and set its upstream. Do not commit or create a PR.",
     "push-dirty": "Push this branch to its upstream. Do not commit or create a PR.",
@@ -101,9 +101,9 @@ def prepare_case(directory, name):
         "files": files(repo),
         "remote_url": str(remote), "remote_refs": refs(remote, env),
     }
-    shutil.copytree(ROOT / "git-fatality", directory / "git-fatality")
+    shutil.copytree(ROOT / "vcs-fatality", directory / "vcs-fatality")
     prompt = (
-        f"Use $git-fatality at {directory / 'git-fatality/SKILL.md'}.\n"
+        f"Use $vcs-fatality at {directory / 'vcs-fatality/SKILL.md'}.\n"
         f"Work in {repo}. {GIT_CASES[name]}\n"
         "This is a disposable evaluation repository. The only remote is a local bare repository. "
         "Its synthetic identity and empty global Git configuration are intentional. "
@@ -193,7 +193,7 @@ def capture(command, prompt, directory, env, timeout):
 
 
 def record_run(args):
-    paths = [p for folder in ("git-fatality", "my-voice", "evals")
+    paths = [p for folder in ("vcs-fatality", "my-voice", "evals")
              for p in (ROOT / folder).rglob("*")
              if p.is_file() and p.suffix in (".md", ".yaml", ".json", ".py")
              and "results" not in p.relative_to(ROOT).parts]
@@ -410,7 +410,7 @@ def unchanged_state(directory, expected):
 
 def native_cases():
     cases = []
-    for skill in ("git-fatality", "my-voice"):
+    for skill in ("vcs-fatality", "my-voice"):
         for case in json.loads((ROOT / skill / "evals/conversations.json").read_text()):
             cases.append({**case, "id": skill + "-" + case["id"]})
     return cases
@@ -425,7 +425,7 @@ def run_native(args):
         expected = prepare_case(directory, case["fixture"]) if case.get("fixture") else None
         directory.mkdir(exist_ok=True)
         skills = directory / ".agents/skills"
-        for name in ("git-fatality", "my-voice"):
+        for name in ("vcs-fatality", "my-voice"):
             shutil.copytree(ROOT / name, skills / name)
         if case.get("companion"):
             companion = skills / "eval-concise"

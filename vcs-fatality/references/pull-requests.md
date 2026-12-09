@@ -35,6 +35,10 @@ user impact. Add a test-plan section only when requested or required.
 
 ## Inspect branch and base
 
+In a jj workspace, the bookmark stands in for the head branch and `HEAD`;
+take the push checks, the diff and log ranges (also for a text-only draft),
+and the `gh pr create` flags from `jj.md`.
+
 Choose the base in this order:
 
 1. the user's explicit base
