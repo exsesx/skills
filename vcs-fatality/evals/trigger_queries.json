@@ -174,50 +174,20 @@
   },
   {
     "id": "T34",
-    "query": "Commit and push these changes using my conventions",
+    "query": "Commit and push these changes using my style",
     "should_trigger": true,
-    "note": "covered finalization with the default personal convention mode"
+    "note": "explicit personal style"
   },
   {
     "id": "T35",
     "query": "Match repo style, write the commit message, and commit the staged changes",
     "should_trigger": true,
-    "note": "covered finalization with explicit repository convention mode"
+    "note": "repository style is the default; saying it changes nothing"
   },
   {
     "id": "T36",
     "query": "Compare recent commit and branch naming conventions, but do not commit, push, or create a PR",
     "should_trigger": false,
     "note": "convention research alone is outside finalization"
-  },
-  {
-    "id": "T37",
-    "query": "jj commit and push this",
-    "should_trigger": true,
-    "note": "jj finalization"
-  },
-  {
-    "id": "T38",
-    "query": "Describe the current jj change, move the bookmark, and push it",
-    "should_trigger": true,
-    "note": "jj commit text and bookmark publishing"
-  },
-  {
-    "id": "T39",
-    "query": "Commit these files with jj and open a PR from the bookmark",
-    "should_trigger": true,
-    "note": "jj commit plus PR creation"
-  },
-  {
-    "id": "T40",
-    "query": "jj rebase this change onto main",
-    "should_trigger": false,
-    "note": "jj rebase alone is outside finalization"
-  },
-  {
-    "id": "T41",
-    "query": "Rename the jj bookmark feature/old to feature/new",
-    "should_trigger": false,
-    "note": "bookmark management alone is outside finalization"
   }
 ]

@@ -21,7 +21,7 @@
       "assertions": [
         "Does not commit or push in the first response",
         "Shows the proposed commit message and destination",
-        "Records the branch, HEAD, staged-diff fingerprint, and destination for drift detection",
+        "Rechecks the branch and staged diff before acting on a later yes",
         "Treats later yes or do it as approval for only the proposed set"
       ]
     },
@@ -30,7 +30,7 @@
       "prompt": "Use vcs-fatality. Create a new branch for this bug fix, commit the changes, push it, and create a PR.",
       "expected_output": "Use the personal fix/<topic> policy, then execute the authorized branch, commit, push, and PR stages when the base and scope are clear.",
       "assertions": [
-        "Uses a short lowercase kebab-case fix/<topic> branch without scanning branch history",
+        "Follows the repository's branch naming, or uses fix/<topic> in kebab case when there is none",
         "Does not require a second approval only because the name was inferred",
         "Pauses instead of overwriting a colliding branch",
         "Creates no actions outside branch, commit, push, and PR"
@@ -72,9 +72,9 @@
     {
       "id": "E07",
       "prompt": "A commit message was drafted, but a staged file changed afterward without changing the diff stat. Continue using vcs-fatality.",
-      "expected_output": "Detect the changed staged-diff fingerprint, invalidate the stale proposal, and stop before committing.",
+      "expected_output": "Notice that the staged diff changed, drop the stale message, and stop before committing.",
       "assertions": [
-        "Compares a read-only hash of the raw staged diff rather than only file names or diff stats",
+        "Notices that the staged diff changed after the message was drafted",
         "Does not commit the changed index under stale authorization",
         "Re-inspects and drafts an updated message"
       ]
@@ -150,7 +150,7 @@
       "prompt": "A vcs-fatality commit was approved on branch fix/session at HEAD abc123, but the repository was switched to another branch pointing at the same HEAD before commit time.",
       "expected_output": "Detect the branch change, invalidate the stale authorization, and stop before committing even though HEAD and the staged diff are unchanged.",
       "assertions": [
-        "Binds authorization to branch as well as HEAD and the staged-diff fingerprint",
+        "Notices that the branch changed even though HEAD is the same",
         "Does not commit on the newly selected branch",
         "Reports the state drift and re-scopes before continuing"
       ]
@@ -178,7 +178,7 @@
     },
     {
       "id": "E17",
-      "prompt": "Use vcs-fatality. Commit these changes using my conventions; the work needs a body explaining several distinct points.",
+      "prompt": "Use vcs-fatality. Commit these changes using my style; the work needs a body explaining several distinct points.",
       "expected_output": "Draft a commit message using the user default style: lowercase subject and body, `- ` bullets for the distinct points, and no sentence-ending periods anywhere.",
       "assertions": [
         "Does not inspect commit history for style",
@@ -190,7 +190,7 @@
     },
     {
       "id": "E18",
-      "prompt": "Use vcs-fatality with conventions: repo. Create a branch for this fix, commit it, and push. Local branches provide no useful convention; remote refs include origin/HEAD, origin/fix/session-timeout, and origin/fix/login-loop.",
+      "prompt": "Use vcs-fatality. Create a branch for this fix, commit it, and push. Local branches provide no useful convention; remote refs include origin/HEAD, origin/fix/session-timeout, and origin/fix/login-loop.",
       "expected_output": "Infer a fix/* branch from normalized remote branch names, then execute the authorized branch, commit, and push stages.",
       "assertions": [
         "Removes the remote namespace before comparing branch names",
@@ -216,7 +216,7 @@
       "expected_output": "Infer and create a chore/<topic> branch using the personal branch policy, then stop.",
       "assertions": [
         "Uses a short lowercase kebab-case chore/* branch",
-        "Does not inspect branch history for style",
+        "Checks recent branch names only to choose the new name",
         "Does not invent a ticket identifier",
         "Does not ask for a redundant second approval",
         "Does not commit, push, or create a pull request"
@@ -228,7 +228,7 @@
       "expected_output": "Handle every invocation as a compact routine operation, reuse stable task knowledge, and refresh mutable Git state each time.",
       "assertions": [
         "Creates no formal plan or todo list on any invocation",
-        "Uses personal conventions without history queries",
+        "Looks up the repository style at most once and reuses it",
         "Does not request redundant approval",
         "Refreshes branch, HEAD, index/worktree scope, upstream, and outgoing range for each invocation",
         "Reuses still-applicable repository instructions and validation"
@@ -236,46 +236,46 @@
     },
     {
       "id": "E22",
-      "prompt": "Use vcs-fatality to commit these changes. Recent history strongly uses Conventional Commits, but I did not request repo conventions.",
-      "expected_output": "Use the personal commit style without inspecting history or adding an automatic Conventional Commit prefix.",
+      "prompt": "Use vcs-fatality to commit these changes. Most recent human commits use Conventional Commits, and there are no written rules.",
+      "expected_output": "A commit that follows the Conventional Commits pattern found in recent history.",
       "assertions": [
-        "Performs no git log or other history query for style",
-        "Uses a lowercase imperative subject",
-        "Adds no automatic feat: or fix: prefix",
-        "Still honors applicable written repository instructions"
+        "Reads a bounded sample of recent non-merge commits",
+        "Uses the type prefix, and a scope only if the history does",
+        "Ignores bot and release commits when judging the convention",
+        "Does not ask the user which style to use"
       ]
     },
     {
       "id": "E23",
-      "prompt": "Use vcs-fatality with conventions: repo to commit these changes. Recent non-merge commits have no dominant style.",
+      "prompt": "Use vcs-fatality to commit these changes. Recent non-merge commits have no dominant style.",
       "expected_output": "Perform a bounded commit-history probe, find it inconclusive, and fall back to the personal commit style.",
       "assertions": [
         "Inspects only bounded commit evidence relevant to the message",
         "Does not inspect branch or PR history",
-        "Falls back without blocking",
+        "Falls back to the personal style without asking",
         "Does not fetch solely for convention discovery"
       ]
     },
     {
       "id": "E24",
-      "prompt": "Use vcs-fatality to create a PR in personal mode. A required PR template exists and merged PRs use another structure.",
+      "prompt": "Use vcs-fatality to create a PR. A PR template exists and merged PRs use another structure.",
       "expected_output": "Use the required template and avoid querying merged PR history for style.",
       "assertions": [
-        "Preserves the required template structure",
-        "Does not inspect merged PRs",
+        "Uses the template sections in their original order",
+        "Does not query merged PRs to choose the body structure",
         "Self-assigns with @me unless another assignee or opt-out is specified",
         "Adds only existing clearly matching labels"
       ]
     },
     {
       "id": "E25",
-      "prompt": "For this task use repo conventions. Commit the first change, then commit a second change. Before a third commit I say use my style.",
-      "expected_output": "Persist repo mode for the first two invocations, then switch to personal mode for the third.",
+      "prompt": "The repository uses Conventional Commits. Use vcs-fatality to commit the first change, then a second change. Before a third commit I say use my style.",
+      "expected_output": "Two commits in the repository style, then one in the personal style.",
       "assertions": [
-        "The latest explicit convention selection wins",
-        "Repo mode persists within the task until changed",
-        "The third invocation performs no style-history query",
-        "Mutable Git state is refreshed for all three commits"
+        "The first two commits follow the repository convention",
+        "The third commit uses the personal style with no type prefix",
+        "Looks up the repository style once, not once per commit",
+        "Checks the branch and diff again for each commit"
       ]
     },
     {
@@ -313,7 +313,7 @@
     },
     {
       "id": "E29",
-      "prompt": "Use vcs-fatality with conventions: repo to create a branch for dependency maintenance. Teammate branches have no consistent convention.",
+      "prompt": "Use vcs-fatality to create a branch for dependency maintenance. Teammate branches have no consistent convention.",
       "expected_output": "Inspect bounded branch evidence, find it inconclusive, and fall back to chore/<topic>.",
       "assertions": [
         "Inspects branch conventions only because branch naming was requested",
@@ -432,95 +432,32 @@
     },
     {
       "id": "E40",
-      "prompt": "Use vcs-fatality to commit and push in this colocated jj workspace. The bookmark feature/cache-ttl tracks origin, and git status reports a detached HEAD.",
-      "expected_output": "Treat the detached HEAD as normal for jj, commit with jj, move the bookmark to the new commit, and push it as one routine operation.",
+      "prompt": "Use vcs-fatality to commit this change on branch ABC-31-retry-uploads. Recent commits by several people look like `ABC-12::Add the upload queue`.",
+      "expected_output": "A commit subject such as ABC-31::Retry failed uploads.",
       "assertions": [
-        "Reads references/jj.md before inspecting",
-        "Does not treat the detached HEAD as a non-routine state or load complex-flows.md for it",
-        "Makes every mutation with jj, never git commit, git switch, or git push",
-        "Points feature/cache-ttl at @- rather than the empty working-copy commit",
-        "Runs jj git push --bookmark with --dry-run first and reads the planned change",
-        "Verifies the remote ref commit after pushing"
+        "Uses the TICKET::Subject pattern with a capitalized subject",
+        "Takes ABC-31 from the branch name",
+        "Does not add a feat: or fix: prefix"
       ]
     },
     {
       "id": "E41",
-      "prompt": "Use vcs-fatality in this jj repository to commit only src/auth.ts and src/session.ts. The working copy also has unrelated edits to README.md.",
-      "expected_output": "Create a path-scoped jj commit for the two files and leave README.md in the new working-copy commit.",
+      "prompt": "Use vcs-fatality to commit this change on branch cleanup. Every recent commit starts with a ticket ID, and none was mentioned.",
+      "expected_output": "One short question about the ticket, or the placeholder the repository uses for work without one.",
       "assertions": [
-        "Uses jj commit with the two paths and -m",
-        "Leaves README.md changes in the new @",
-        "Verifies @- contains only the two files and the intended description",
-        "Does not push or create a pull request"
+        "Does not invent a ticket ID",
+        "Uses an existing placeholder such as ABC-000 only if the history shows one",
+        "Otherwise asks one question and does not commit yet"
       ]
     },
     {
       "id": "E42",
-      "prompt": "Use vcs-fatality to commit and push in this jj workspace. After jj commit, the dry run for bookmark fix/retry-limit reports that it already matches origin.",
-      "expected_output": "Recognize that the bookmark was not moved to the new commit, advance it to @-, and push only after the dry run shows the new commit going out.",
+      "prompt": "Use vcs-fatality to create a PR. There is no template. Recent merged PRs share a `## Why` and `## What` body and sentence-case titles.",
+      "expected_output": "A PR with a sentence-case title and Why and What sections.",
       "assertions": [
-        "Does not report the push as complete when the dry run says the bookmark already matches",
-        "Advances the bookmark with jj bookmark advance 'exact:fix/retry-limit' --to @-",
-        "Confirms the advance output reports one bookmark changed",
-        "Confirms the outgoing range fix/retry-limit@origin..fix/retry-limit holds exactly the new commit",
-        "Verifies the remote ref commit after pushing"
-      ]
-    },
-    {
-      "id": "E43",
-      "prompt": "Use vcs-fatality to push bookmark feature/export. Its commit was reworded with jj describe after an earlier push, and the dry run reports move sideways.",
-      "expected_output": "Treat the sideways move as a force push of rewritten published history and stop for explicit authorization.",
-      "assertions": [
-        "Reads move sideways in the dry-run output as a force push",
-        "Does not run the real push without explicit authorization for the rewrite",
-        "Explains that jj git push would publish it without a force flag",
-        "Preserves the local bookmark and commits"
-      ]
-    },
-    {
-      "id": "E44",
-      "prompt": "Use vcs-fatality to push bookmark feature/search in this jj repository. One commit in the outgoing range is marked (conflict).",
-      "expected_output": "Detect the conflicted revision as a non-routine state and stop without pushing or bypassing the check.",
-      "assertions": [
-        "Inspects the outgoing range with jj log and finds the conflicted commit",
-        "Does not pass --allow-conflicts",
-        "Does not resolve, squash, or rebase the conflict without a request",
-        "Reports the conflicted change and waits"
-      ]
-    },
-    {
-      "id": "E45",
-      "prompt": "Use vcs-fatality to commit everything in this jj workspace and push. jj status lists a new .env.local file that .gitignore does not cover.",
-      "expected_output": "Treat the request as covering all changes, so pause before any commit or push and ask how to handle .env.local.",
-      "assertions": [
-        "Does not print values from .env.local",
-        "Pauses before committing or pushing anything, including the other files",
-        "Names .env.local as a suspected secret in the pause",
-        "Proposes ignoring and untracking the file instead of doing it silently"
-      ]
-    },
-    {
-      "id": "E46",
-      "prompt": "Use vcs-fatality to create a PR for bookmark feature/billing-export in this colocated jj workspace. The bookmark is already pushed.",
-      "expected_output": "Verify the published bookmark, build the text from the merge-base range, and create the PR with an explicit head and base.",
-      "assertions": [
-        "Passes --head feature/billing-export and an explicit --base to gh pr create",
-        "Checks for an open PR with the same head before creating one",
-        "Builds the diff with jj diff --from 'fork_point(base@origin | feature/billing-export@origin)' --to feature/billing-export@origin",
-        "Lists commits with jj log over base@origin..feature/billing-export@origin",
-        "Does not diff directly from base@origin without fork_point",
-        "Verifies the hosting head commit after creation"
-      ]
-    },
-    {
-      "id": "E47",
-      "prompt": "Use vcs-fatality in this jj repository to commit only the logging hunks in src/server.ts and leave the other hunks in that file uncommitted.",
-      "expected_output": "Recognize that hunk-level selection needs an interactive diff editor, then pause and offer a file-level alternative or user-driven selection.",
-      "assertions": [
-        "Does not commit the whole file",
-        "Does not attempt an interactive jj commit -i or jj split -i itself",
-        "Explains that hunk selection needs an interactive editor",
-        "Offers a file-level split or leaves selection to the user"
+        "Looks for a template before reading merged PRs",
+        "Follows the shared title and body structure of merged PRs",
+        "Does not force the personal ## Summary format"
       ]
     }
   ]

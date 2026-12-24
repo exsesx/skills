@@ -1,167 +1,149 @@
 ---
 name: vcs-fatality
 description: >-
-  Finalizes Git or Jujutsu (jj) work by committing, pushing, creating branches
-  or bookmarks, and opening or updating pull requests. Use when the user
-  explicitly invokes vcs-fatality or asks to draft commit or PR text, commit
-  an agreed scope, push or publish a branch or bookmark, create or update a
-  pull request, or otherwise ship work through one of those actions. Do not
-  invoke it implicitly for status or diff review, fetch, pull, merge, rebase,
-  cherry-pick, conflict resolution, stash, or branch or bookmark management
-  unless the same request includes a covered finalization action.
+  Writes commits and pull requests in the repository's own style, or in the
+  user's personal style when the repository has none, then commits, pushes, or
+  opens the PR as asked. Use when the user invokes vcs-fatality or asks to
+  write a commit message or PR text, commit, push, or create or update a pull
+  request. Do not use it for status, diff review, branch management, stash,
+  pull, merge, rebase, or conflict resolution unless the same request also asks
+  for a commit, push, or PR.
 ---
 
 # VCS Fatality
 
-Execute exactly the finalization the user requests.
+Do the Git step the user asked for, in the style the repository uses.
 
-## Jujutsu repositories
+## Do what was asked, without ceremony
 
-When the workspace root contains `.jj/`, read
-[references/jj.md](references/jj.md) before inspecting and make every mutation
-with `jj`. That file replaces the Git mechanics below: branch, `HEAD`, index,
-hooks, push checks, and which states leave the routine path. Authorization,
-convention mode, pull request rules, and the safety rules apply unchanged,
-with a bookmark standing in for a branch.
+- A request to commit, push, or open a PR is the approval to do it. Do not ask
+  again, write a plan or todo list, or narrate each step.
+- Do only the steps named. Commit does not imply push, and push does not imply
+  a PR. Opening a PR includes pushing the commits it needs, but not making new
+  ones. "Do not push" always wins.
+- "Draft", "write", or "show me first" means text only: show it and wait.
+- Ask only when the scope or destination is unclear, or when a rule under
+  Safety says to. Ask one question and say what you found.
+- Do not run builds or tests unless the user or the repository's instructions
+  require it. Hooks still run.
 
-## Authorization
+## Choose the style
 
-- Resolve the requested actions from the current request and established
-  conversation context. Requests such as "commit and push" or "can you push
-  this?" authorize those actions after relevant inspection. Earlier scoped
-  authorization remains valid when the action, scope, and destination still
-  match; do not ask again just because the skill is invoked in a later turn.
-- Never widen the action set. Commit plus push does not imply a PR; push-only
-  does not imply staging or committing. Creating a PR includes publishing the
-  inspected, already committed scope needed for that PR; it does not include
-  making a new commit. Explicit restrictions such as "do not push" win.
-- If neither the request nor established context identifies authorized actions,
-  inspect, propose the action set and text, and wait. Preview-first wording
-  requires a stop before mutation.
-- Apply "yes" or "do it" only to the latest concrete proposal. Praise, silence,
-  reactions, harness approval, or allow-all modes are not authorization.
+Take each part of the style (prefix, ticket, casing, length, body, sections)
+from the first source that settles it:
 
-Explicit user instructions take precedence over this skill's defaults. Complete
-authorized inspection and drafting before asking a necessary question. If a
-skill rule requires a pause, name and link to the file, quote the relevant rule,
-and explain the concrete unresolved action or scope.
+1. what the user says now, including "use my style"
+2. written rules: agent instructions, `CONTRIBUTING`, commitlint or similar
+   config, a commit template, or a PR template
+3. what people in the repository actually do
+4. my style, below
 
-## Routine finalization
+Look once per repository and reuse the answer for the rest of the task. Skip
+the lookup when there is nothing to write, such as push-only.
 
-Use this path only when the requested actions, scope, branch, and destination
-are clear and there is no preview, detached `HEAD`, in-progress Git operation,
-secret hazard, rewrite/force action, or recovery. Otherwise use the complex
-guidance below.
+**Commits:** read about 20 recent subjects with authors, and a few bodies if
+this commit needs one:
 
-A routine commit-only, push-only, or commit-and-push request is one compact
-operation. Do not create or update a formal plan, todo list, or progress
-checklist. Give at most one short progress sentence, then act or report a real
-blocker.
+```bash
+git log --no-merges -20 --format='%an: %s'
+```
 
-Inspect the current branch, `HEAD`, worktree/index status, and exact relevant
-diff before mutation. Detect merge, rebase, am, cherry-pick, revert, and bisect
-state. Inspect upstreams, remote refs, and outgoing commits when publishing;
-inspect the base and published head for PR work. A local commit or text-only
-commit draft needs no remote lookup. Reuse applicable repository instructions,
-convention mode, remote knowledge, and successful validation from the current
-task.
+**PRs:** look for a template first. Check the root, `docs/`, and `.github/`,
+in any letter case, including a `PULL_REQUEST_TEMPLATE/` folder. Without one,
+read recent merged PRs:
 
-Treat each requested stage independently. Skip a commit with no meaningful
-scope. A push is complete only when the intended remote branch exists at the
-intended commit and any requested upstream setup is satisfied. A new branch
-can need publishing even when its commits already exist on another remote
-branch. If every requested stage is complete, report that immediately.
+```bash
+gh pr list --state merged --limit 10 --json title,body,author
+```
 
-Finalization does not discover or rerun project builds or tests by default.
-Run checks only when the user requests them, applicable repository instructions
-require them, or no still-applicable result exists for a required check. Normal
-commit hooks still run.
+**Branches:** only when asked to create one, and only when the user gave no
+name, check recent branch names. Ignore the remote prefix and `origin/HEAD`.
 
-For a commit:
+Something counts as a convention when most recent human-written entries share
+it, for example `feat(api): add export` or `ABC-12::Add export`. Ignore bots,
+merges, and releases. If entries are mixed or too few to tell, there is no
+convention: use my style and do not ask about it. A repository can settle one
+part and leave the rest to my style.
 
-- stage only the intended files or hunks and preserve unrelated work
-- inspect the complete staged diff and run `git diff --cached --check`
-- immediately before committing, reconfirm branch and `HEAD` and re-inspect the
-  staged scope
-- after committing, inspect the commit and confirm its content matches
+Reuse a scope or area name from the history when one fits. If none does, leave
+an optional scope out, or name the folder or component when it is required.
 
-For a push, do not touch dirty files. Recheck the branch, selected remote,
-destination ref, and exact outgoing commits immediately before publishing.
-Check the actual remote ref rather than relying only on cached tracking refs
-or ahead counts. After publishing, verify that remote ref's commit and the
-intended upstream relationship.
+When the convention needs a ticket ID, take it from the user, the branch name,
+or the task. If there is none, use the placeholder the repository uses for
+such work, or ask. Never invent one.
 
-If any authorization-relevant value changes between inspection and mutation,
-stop and re-scope before continuing.
+## My style
 
-## Convention mode
+**Commits**
 
-`personal` is the default and performs no history queries for style. Phrases
-such as "match repo style" or `conventions: repo` select `repo`; "use my style"
-or `conventions: personal` select `personal`. The latest selection persists for
-later invocations in the same task until the user changes it.
+- lowercase imperative subject that says what changed, up to 72 characters
+- no `feat:` or `fix:` prefix, and no ticket ID unless given
+- no period at the end of the subject, bullets, or a short body
+- a body only when the reason is not obvious, something breaks, or there are
+  several distinct changes; use `- ` bullets, wrapped near 72 characters
+- keep the casing of proper names, acronyms, identifiers, and filenames
 
-Use this precedence:
+```text
+replace Diffview with codediff and float the command line
 
-1. exact formatting or naming requested now
-2. applicable repository instructions and required PR templates
-3. the selected convention source
-4. personal conventions when `repo` evidence is unclear or unavailable
+- use codediff.nvim for diffs, including from Neogit
+- pad the message window by one column
+```
 
-In `repo` mode, inspect only bounded evidence for the requested artifact:
-recent non-merge commits for commit text, active branch names only when naming
-a branch, and recent merged PRs only when PR instructions or templates leave
-style unresolved. Never fetch solely to discover style. Push-only and no-op
-flows perform no convention lookup.
+**Pull requests**
 
-### Personal commit style
+- title in the same style as a commit subject
+- body is `## Summary` with short bullets that say what changed and why
+- no test plan unless the user or a template asks for one
 
-- Use a lowercase imperative subject with no automatic Conventional Commit
-  prefix. Describe what changed, not how.
-- Target 72 characters or fewer for the subject; move detail into the body.
-  Wrap body lines near 72 when practical, but never split or truncate an
-  indivisible URL, identifier, filename, command, or version.
-- Use a body only for non-obvious rationale, breaking changes, or distinct
-  sub-changes. Use a semicolon only for two tightly related clauses and `- `
-  bullets for distinct points.
-- Use no sentence-ending periods. Keep body prose lowercase too, except proper
-  names, acronyms, identifiers, filenames, and versions.
-- Include ticket IDs only when supplied, explicitly requested, or required.
+**Branches:** `feature/`, `fix/`, or `chore/` plus two to six lowercase words
+in kebab case.
 
-### Personal pull request style
+## Commit
 
-Use the required repository template when present. Otherwise use the commit
-subject style for the title and `## Summary` with concise bullets. Generated
-titles and body bullets follow the personal commit casing and punctuation
-rules. Read
-[references/pull-requests.md](references/pull-requests.md) for any PR drafting
-or mutation.
+1. Check the branch, status, and the full diff of what will be committed.
+2. Stage only that scope. If something is already staged and the request does
+   not say otherwise, commit just the staged changes. Leave other work alone.
+3. Split independent changes when asked, or when one commit would hide them.
+4. Commit, then check that the result holds what you intended.
 
-### Personal branch style
+Make no empty commits. If the staged diff or branch changed after the message
+was written, look again before committing.
 
-- `feature/<topic>` for a new capability or meaningful behavior
-- `fix/<topic>` for a defect, regression, or incorrect behavior
-- `chore/<topic>` for dependencies, tooling, CI, configuration, documentation,
-  tests, or behavior-preserving refactors
+## Push
 
-Use a meaningful lowercase kebab-case topic of roughly two to six words. Do not
-invent ticket IDs. An exact valid branch name supplied by the user wins.
+Check the remote, the target branch, and the exact commits going out. Push,
+then confirm with `git ls-remote` that the remote branch is at your commit.
+Set the upstream on a new branch. Never touch uncommitted files.
 
-## Complex flows and safety
+## Pull request
 
-Read [references/complex-flows.md](references/complex-flows.md) only for branch
-creation, detached `HEAD` or an in-progress Git operation, named
-synchronization, multiple commits, ambiguous scope, preview/pause state
-binding, failures, recovery, rewrite/force operations, or other materially
-complex finalization.
+- Base: the one the user names, then the branch's configured merge base, then
+  the repository's default branch.
+- Check for an open PR from the same branch first. If there is one, report it
+  and offer an update instead of creating a second.
+- Write from the full `base...head` diff and its commits, not just the last
+  commit. Leave out uncommitted work.
+- Fill in a template as written: keep its sections and order. Do not invent
+  tests, issues, or impact.
+- Open it as ready unless the user says draft. Assign `@me`, and add only
+  existing labels that clearly fit (`gh label list --limit 1000`), unless the
+  user says otherwise.
+- Pass a multi-line body through a file. Afterward, check the PR's base, head
+  commit, and draft state, and give the user the link.
 
-Unless the user explicitly requests the exact risky action after the risk is
-known, never stage a suspected secret, bypass hooks or signing (`--no-verify`,
-`--no-gpg-sign`, or disabling signing), rewrite published history, force-push,
-discard work, or delete branches. A non-fast-forward push never authorizes an
-automatic pull, merge, rebase, or force-push. Preserve verified state on
-failure.
+## Safety
 
-Treat `.env*`, credentials, keys, tokens, signing material, and unexpectedly
-large or generated artifacts as scope hazards. Inspect them without printing
-secret values, and ask before staging a suspected secret.
+Stop and ask before any of these, unless the user asked for that exact action.
+"Commit everything" does not cover them:
+
+- committing something that looks like a secret (`.env*`, keys, tokens) or an
+  unexpectedly large generated file; name the file, never print its value
+- rewriting pushed history, force-pushing, discarding work, or deleting a
+  branch
+- working on a detached `HEAD` or during a merge, rebase, cherry-pick, or
+  bisect, unless the request is about that operation
+
+Never bypass hooks or signing. If a hook, signature, login, or push fails, keep
+everything as it is, skip the steps that depend on it, and report the error. A
+rejected push is not permission to pull, rebase, or force.

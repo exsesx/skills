@@ -6,25 +6,18 @@ Skills format and are designed for both Codex and Claude Code.
 
 ## Skills
 
-- **vcs-fatality** — Finalize Git or Jujutsu (jj) work through an exact
-  combination of branch or bookmark creation, scoped commits, pushes, and
-  pull requests. Routine commit and push commands execute after inspection
-  without a redundant approval round or formal task list; preview-first
-  requests still pause before mutation.
-  Creating a PR includes pushing its inspected, already committed scope when
-  needed. It never implies committing uncommitted changes, and an explicit
-  "do not push" restriction takes precedence.
-  Scoped authorization carries across turns while the action, scope, and
-  destination still match. Local commits do not require remote lookups.
-  In a workspace with `.jj/`, it loads jj-specific guidance and mutates only
-  through `jj`, in colocated and non-colocated workspaces.
+- **vcs-fatality** — Commit, push, and open pull requests in the repository's
+  own style. It checks written rules, PR templates, and recent history, and
+  uses my personal style when there is no convention. It does only the steps
+  requested, without a second approval round, and still stops for secrets,
+  force-pushes, and other destructive actions.
 
   ```bash
   npx skills@latest add exsesx/skills --skill vcs-fatality
   ```
 
-  Formerly `git-fatality`, renamed when jj support was added. If you
-  installed the old name, remove it and add this one:
+  Formerly `git-fatality`. If you installed the old name, remove it and add
+  this one:
 
   ```bash
   npx skills@latest remove git-fatality
@@ -49,16 +42,12 @@ Skills format and are designed for both Codex and Claude Code.
   npx skills@latest add exsesx/skills --skill my-voice
   ```
 
-`vcs-fatality` can activate implicitly for commit, push, PR, and explicit Git
-or jj finalization requests. Pull, merge, rebase, conflict-resolution, and
-branch or bookmark management tasks do not activate it implicitly unless the
-same request also contains a covered finalization action.
+`vcs-fatality` can activate implicitly for commit, push, and PR requests. Pull,
+merge, rebase, conflict-resolution, and branch management tasks do not activate
+it unless the same request also asks for a commit, push, or PR.
 
-Personal commit, pull request, and branch conventions are the default and do
-not require a history scan. Add `conventions: repo` or say `match repo style`
-to use bounded repository evidence instead; unclear evidence falls back to the
-personal conventions. These are plain-language prompt selectors, not a
-configuration-file syntax.
+It follows the repository's conventions by default. Say `use my style` to skip
+them for the current task.
 
 `my-voice` is explicit-only in both clients: `disable-model-invocation`
 in its frontmatter covers Claude Code, and `agents/openai.yaml` covers Codex.
@@ -75,8 +64,8 @@ $vcs-fatality commit and push to this branch
 # Claude Code
 /vcs-fatality create a new branch, commit and push, then create a PR
 
-# Either client, using repository conventions for this task
-$vcs-fatality conventions: repo; commit and push
+# Either client, ignoring the repository's conventions for this task
+$vcs-fatality use my style; commit and push
 ```
 
 ## Install
@@ -127,8 +116,7 @@ npx skills remove <skill-name>
 ├── vcs-fatality/
 │   ├── SKILL.md
 │   ├── agents/
-│   ├── evals/
-│   └── references/
+│   └── evals/
 └── LICENSE
 ```
 
