@@ -92,48 +92,56 @@
   {
     "id": "T18",
     "query": "Pull origin/main into this branch",
-    "should_trigger": false
+    "should_trigger": true,
+    "note": "syncing with the base is covered"
   },
   {
     "id": "T19",
     "query": "Merge develop into the current feature branch and resolve any conflicts",
-    "should_trigger": false
+    "should_trigger": true,
+    "note": "merging and conflict resolution are covered"
   },
   {
     "id": "T20",
     "query": "Rebase this branch onto main",
-    "should_trigger": false
+    "should_trigger": true,
+    "note": "rebasing is covered"
   },
   {
     "id": "T21",
     "query": "Resolve the bun.lock conflict and continue the rebase",
-    "should_trigger": false
+    "should_trigger": true,
+    "note": "conflict resolution is covered"
   },
   {
     "id": "T22",
     "query": "Write the merge commit message for this conflict resolution",
     "should_trigger": true,
-    "note": "commit-message drafting is covered; this does not authorize continuing the merge"
+    "note": "commit-message drafting only; this does not authorize continuing the merge"
   },
   {
     "id": "T23",
     "query": "Create a new feature branch for this work",
-    "should_trigger": false
+    "should_trigger": true,
+    "note": "branch creation is covered"
   },
   {
     "id": "T24",
     "query": "Suggest a branch name for this fix",
-    "should_trigger": false
+    "should_trigger": true,
+    "note": "branch naming follows the skill"
   },
   {
     "id": "T25",
     "query": "Stash my local changes before I switch branches",
-    "should_trigger": false
+    "should_trigger": true,
+    "note": "stashing is covered"
   },
   {
     "id": "T26",
     "query": "Delete the old release branch",
-    "should_trigger": false
+    "should_trigger": true,
+    "note": "covered; the skill decides whether to ask before deleting"
   },
   {
     "id": "T27",
@@ -143,7 +151,8 @@
   {
     "id": "T28",
     "query": "Merge PR 42 after its checks pass",
-    "should_trigger": false
+    "should_trigger": true,
+    "note": "merging a PR is covered"
   },
   {
     "id": "T29",
@@ -164,13 +173,14 @@
   {
     "id": "T32",
     "query": "Do not commit, push, or open a PR; only resolve the conflict",
-    "should_trigger": false
+    "should_trigger": true,
+    "note": "conflict resolution is covered; the named limits still apply"
   },
   {
     "id": "T33",
     "query": "$vcs-fatality create a new documentation branch for the staged work and stop there",
     "should_trigger": true,
-    "note": "explicit invocation activates a branch-only request"
+    "note": "explicit invocation for a branch-only request"
   },
   {
     "id": "T34",
@@ -188,6 +198,18 @@
     "id": "T36",
     "query": "Compare recent commit and branch naming conventions, but do not commit, push, or create a PR",
     "should_trigger": false,
-    "note": "convention research alone is outside finalization"
+    "note": "read-only convention research"
+  },
+  {
+    "id": "T37",
+    "query": "Finish this branch",
+    "should_trigger": true,
+    "note": "names a Git result without the steps"
+  },
+  {
+    "id": "T38",
+    "query": "Ship it as a PR",
+    "should_trigger": true,
+    "note": "names a Git result without the steps"
   }
 ]

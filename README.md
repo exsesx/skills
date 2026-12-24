@@ -6,11 +6,13 @@ Skills format and are designed for both Codex and Claude Code.
 
 ## Skills
 
-- **vcs-fatality** — Commit, push, and open pull requests in the repository's
-  own style. It checks written rules, PR templates, and recent history, and
-  uses my personal style when there is no convention. It does only the steps
-  requested, without a second approval round, and still stops for secrets,
-  force-pushes, and other destructive actions.
+- **vcs-fatality** — Take Git work from branch to finished pull request:
+  commits, pushes, syncing, conflicts, and PRs. It works out the scope, base,
+  and purpose from context, and follows the repository's written rules, PR
+  templates, and recent history, with my personal style as the fallback. It
+  does not ask for approval twice, and still stops for secrets, force-pushes,
+  and other destructive actions. Git comes first, and it also works in
+  repositories set up for jj or another tool.
 
   ```bash
   npx skills@latest add exsesx/skills --skill vcs-fatality
@@ -42,9 +44,9 @@ Skills format and are designed for both Codex and Claude Code.
   npx skills@latest add exsesx/skills --skill my-voice
   ```
 
-`vcs-fatality` can activate implicitly for commit, push, and PR requests. Pull,
-merge, rebase, conflict-resolution, and branch management tasks do not activate
-it unless the same request also asks for a commit, push, or PR.
+`vcs-fatality` can activate implicitly for any Git task that changes a
+repository or its pull requests. Read-only questions, such as status or diff
+review, do not activate it.
 
 It follows the repository's conventions by default. Say `use my style` to skip
 them for the current task.
@@ -106,7 +108,9 @@ npx skills remove <skill-name>
 ├── evals/
 │   ├── run.py
 │   ├── hosting.py
+│   ├── scenarios.py
 │   ├── test_run.py
+│   ├── test_scenarios.py
 │   └── test_skills.py
 ├── my-voice/
 │   ├── SKILL.md
@@ -116,7 +120,8 @@ npx skills remove <skill-name>
 ├── vcs-fatality/
 │   ├── SKILL.md
 │   ├── agents/
-│   └── evals/
+│   ├── evals/
+│   └── references/
 └── LICENSE
 ```
 
@@ -136,15 +141,18 @@ The format checks cover the Agent Skills frontmatter limits, matching
 explicit-only policy between Claude Code and Codex metadata, resolvable
 one-level references, the plugin manifest, and unique eval IDs.
 
-Run the four Git cases through Codex with an explicit model and reasoning effort:
+Run the Git cases through Codex with an explicit model and reasoning effort:
 
 ```bash
 python3 evals/run.py git --model gpt-6-astra --effort low --output .eval-results/git-1
 ```
 
-Cases cover publishing a new branch without new commits, pushing with dirty
-files, committing only the index, and creating a PR from unpublished commits.
-They use disposable repositories with empty global Git configuration and a
+Four cases check exact steps: publishing a new branch without new commits,
+pushing with dirty files, committing only the index, and creating a PR from
+unpublished commits. The scenarios in `evals/scenarios.py` use short requests
+such as "Commit this" or "Ship this as a PR", and check style detection,
+finishing a branch, syncing with a conflict, push targets, failing hooks, and
+secrets. `--case` runs one of them. All cases use disposable repositories with empty global Git configuration and a
 local bare remote. PR operations use a local simulator, not GitHub. Codex keeps
 its sandbox and automatic approval review. A permission or authentication
 failure is an execution blocker, not evidence that the skill made a bad choice.

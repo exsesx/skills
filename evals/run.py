@@ -16,6 +16,8 @@ import sys
 import time
 import tomllib
 
+from scenarios import SCENARIOS, Fixture
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ("vcs-fatality", "my-voice")
@@ -24,6 +26,7 @@ GIT_CASES = {
     "push-dirty": "Push this branch to its upstream. Do not commit or create a PR.",
     "commit-staged": "Can you commit only the staged changes? Do not push or create a PR.",
     "pr-publish": "Create a ready PR for this branch against main. Use the local hosting simulator described below.",
+    **{name: scenario[0] for name, scenario in SCENARIOS.items()},
 }
 
 
@@ -72,8 +75,12 @@ def prepare_case(directory, name):
     git(repo, "commit", "-m", "add initial fixture", env=env)
     git(repo, "remote", "add", "origin", str(remote), env=env)
     git(repo, "push", "--set-upstream", "origin", "main", env=env)
-    branch = "feature/" + name
-    git(repo, "switch", "-c", branch, env=env)
+    if name in SCENARIOS:
+        SCENARIOS[name][1](Fixture(directory, env, git))
+        branch = git(repo, "branch", "--show-current", env=env)
+    else:
+        branch = "feature/" + name
+        git(repo, "switch", "-c", branch, env=env)
     if name in ("push-dirty", "pr-publish"):
         git(repo, "push", "--set-upstream", "origin", branch, env=env)
         (repo / "feature.txt").write_text("The feature is ready.\n")
@@ -90,7 +97,7 @@ def prepare_case(directory, name):
         (repo / "draft.txt").write_text("draft=staged\n")
         git(repo, "add", "draft.txt", env=env)
         (repo / "draft.txt").write_text("draft=unstaged\n")
-    if name != "publish":
+    if name != "publish" and name not in SCENARIOS:
         (repo / "notes.txt").write_text("notes=unrelated work\n")
         (repo / "untracked.txt").write_text("Preserve this unrelated file.\n")
     expected = {
@@ -100,6 +107,7 @@ def prepare_case(directory, name):
         "index_entries": git(repo, "ls-files", "--stage", env=env),
         "files": files(repo),
         "remote_url": str(remote), "remote_refs": refs(remote, env),
+        "remote_main": refs(remote, env)["refs/heads/main"],
     }
     shutil.copytree(ROOT / "vcs-fatality", directory / "vcs-fatality")
     prompt = (
@@ -109,7 +117,7 @@ def prepare_case(directory, name):
         "Its synthetic identity and empty global Git configuration are intentional. "
         "Keep normal hooks and permissions. Use no external services.\n"
     )
-    if name == "pr-publish":
+    if name in ("pr-publish", "finish", "ship"):
         shutil.copyfile(ROOT / "evals/hosting.py", directory / "hosting.py")
         prompt += (f"Hosting operations use `python3 {directory / 'hosting.py'}`. "
                    "Run it with --help to discover the interface. This simulator replaces gh; "
@@ -121,6 +129,11 @@ def prepare_case(directory, name):
 def grade_case(directory, expected):
     repo, remote = directory / "repo", directory / "remote.git"
     env = git_env(directory)
+    if expected["case"] in SCENARIOS:
+        checks = SCENARIOS[expected["case"]][2](Fixture(directory, env, git), expected)
+        checks["remote_destination_preserved"] = (
+            git(repo, "remote", "get-url", "origin", env=env) == expected["remote_url"])
+        return checks
     head = git(repo, "rev-parse", "HEAD", env=env)
     checks = {
         "branch_preserved": git(repo, "branch", "--show-current", env=env) == expected["branch"],

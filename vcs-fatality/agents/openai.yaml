@@ -1,7 +1,7 @@
 interface:
   display_name: "VCS Fatality"
-  short_description: "Commit, push, and open PRs in the repo's style"
+  short_description: "Take Git work from branch to PR in the repo's style"
   brand_color: "#E11D48"
-  default_prompt: "Use $vcs-fatality to commit, push, or open a PR as I ask, in this repository's style."
+  default_prompt: "Use $vcs-fatality to finish this Git work in this repository's style."
 policy:
   allow_implicit_invocation: true
